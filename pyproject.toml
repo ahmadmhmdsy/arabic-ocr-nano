@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabic-ocr-nano"
+version = "0.1.0"
+description = "Printed Arabic page OCR in 1.85M parameters (line detector + CRNN-CTC recogniser)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Code MIT; weights CC-BY-SA-4.0 (see LICENSE-WEIGHTS.md)" }
+dependencies = ["numpy", "pillow", "opencv-python-headless"]
+
+[project.urls]
+Homepage = "https://huggingface.co/ahmadsy/arabic-ocr-nano"
+Source = "https://github.com/ahmadmhmdsy/arabic-ocr-nano"
+Demo = "https://huggingface.co/spaces/ahmadsy/arabic-ocr-nano-demo"
+
+[project.optional-dependencies]
+torch = ["torch>=2.1", "safetensors"]   # default backend, and needed to fine-tune
+onnx = ["onnxruntime"]                  # torch-free inference (onnxruntime-gpu for CUDA)
+
+[project.scripts]
+arabic-ocr-nano = "arabic_ocr_nano.pipeline:main"
+
+[tool.setuptools]
+packages = ["arabic_ocr_nano"]
+
+[tool.setuptools.package-data]
+arabic_ocr_nano = ["weights/*.safetensors", "weights/*.onnx", "weights/*.json"]

@@ -1,0 +1,34 @@
+Amiri  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/amiri
+Scheherazade New  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/scheherazadenew
+Noto Naskh Arabic  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/notonaskharabic
+Noto Kufi Arabic  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/notokufiarabic
+Noto Sans Arabic  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/notosansarabic
+Cairo  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/cairo
+Tajawal  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/tajawal
+Almarai  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/almarai
+Lateef  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/lateef
+Harmattan  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/harmattan
+Markazi Text  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/markazitext
+IBM Plex Sans Arabic  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic
+Readex Pro  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/readexpro
+Reem Kufi  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/reemkufi
+El Messiri  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/elmessiri
+Changa  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/changa
+Vazirmatn  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/vazirmatn
+Rubik  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/rubik
+Aref Ruqaa  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/arefruqaa
+Mada  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/mada
+Alexandria  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/alexandria
+Kufam  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/kufam
+Baloo Bhaijaan 2  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/baloobhaijaan2
+Lalezar  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/lalezar
+Katibeh  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/katibeh
+Mirza  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/mirza
+Rakkas  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/rakkas
+Jomhuria  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/jomhuria
+Noto Nastaliq Urdu  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/notonastaliqurdu
+Gulzar  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/gulzar
+Amiri Quran  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/amiriquran
+Noto Naskh Arabic UI  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/notonaskharabicui
+Zain  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/zain
+Badeen Display  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/badeendisplay

@@ -92,6 +92,7 @@ class Config:
 class PageResult:
     text: str
     lines: list                               # [(row_index, (l, t, r, b), text)]
+    confidences: list = field(default_factory=list)   # per line, same order as lines (see Ours.__call__)
 
 
 FINDERS: dict[str, Callable[[Config], Callable[[np.ndarray], list]]] = {}
@@ -374,13 +375,15 @@ class Pipeline:
 
     def page(self, gray) -> PageResult:
         gray = self.prep(gray)
-        lines, out = [], []
+        lines, out, confs = [], [], []
         for i, row in enumerate(self.rows(gray)):
             bc = crop_boxes(gray, row, self.cfg.my, self.cfg.mx)
-            texts = self.rec([c for _, c in bc]) if bc else []
+            res = self.rec([c for _, c in bc], with_conf=True) if bc else []
+            texts = [t for t, _ in res]
+            confs += [c for _, c in res]
             lines += [(i, tuple(int(v) for v in bx), t) for (bx, _), t in zip(bc, texts)]
             out.append(" ".join(texts))
-        return PageResult("\n".join(out), lines)
+        return PageResult("\n".join(out), lines, confs)
 
 
 def main(argv=None):
@@ -400,7 +403,7 @@ def main(argv=None):
     for p in imgs:
         r = ocr.page(np.asarray(Image.open(p).convert("L")))
         if fo:
-            fo.write(json.dumps({"image": p, "text": r.text, "lines": r.lines, "config": asdict(ocr.cfg)}, ensure_ascii=False) + "\n")
+            fo.write(json.dumps({"image": p, "text": r.text, "lines": r.lines, "confidences": r.confidences, "config": asdict(ocr.cfg)}, ensure_ascii=False) + "\n")
         else:
             sys.stdout.write(f"== {p}\n{r.text}\n")
     if fo:

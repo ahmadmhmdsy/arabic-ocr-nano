@@ -28,8 +28,12 @@ sys.path.insert(0, snapshot_download("ahmadsy/arabic-ocr-nano"))
 from arabic_ocr_nano import Pipeline, Config, ONNX
 
 ocr = Pipeline(Config(**ONNX))        # أو Config() لاستعمال PyTorch
-print(ocr.page(np.asarray(Image.open("page.png").convert("L"))).text)
+res = ocr.page(np.asarray(Image.open("page.png").convert("L")))
+print(res.text)
+res.confidences      # درجة ثقة لكل سطر (من 0 إلى 1)، بترتيب res.lines
 ```
+
+**درجة الثقة لكل سطر** (منذ الإصدار 0.1.1) هي أدنى احتمال يعطيه النموذج لحروف السطر. السطر الذي تقلّ ثقته عن 0.5 يستحق المراجعة. هي ترتّب الأسطر الخاطئة جيدًا، لكنها ليست احتمالًا معايَرًا.
 
 ## الضبط الدقيق على بياناتك
 

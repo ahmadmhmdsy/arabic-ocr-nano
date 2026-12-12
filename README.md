@@ -88,7 +88,7 @@ huggingface-cli download ahmadsy/arabic-ocr-nano --local-dir arabic-ocr-nano
 pip install "./arabic-ocr-nano[onnx]"       # CPU, no PyTorch (onnxruntime-gpu also works)
 # or: pip install "./arabic-ocr-nano[torch]"  # PyTorch backend, needed for fine-tuning
 arabic-ocr-nano page.png                   # prints the text
-arabic-ocr-nano *.png --json out.jsonl     # text + line boxes per page
+arabic-ocr-nano *.png --json out.jsonl     # text, line boxes and line confidences per page
 ```
 
 ```python
@@ -100,7 +100,11 @@ ocr = Pipeline(Config(**ONNX))            # ONNX Runtime; Config() uses PyTorch 
 res = ocr.page(np.asarray(Image.open("page.png").convert("L")))
 print(res.text)                           # one line per text row
 res.lines                                 # [(row, (left, top, right, bottom), text), ...]
+res.confidences                           # one number per line, same order (0 to 1)
+check = [l for l, c in zip(res.lines, res.confidences) if c < 0.5]   # lines worth a second look
 ```
+
+**Line confidence** (since v0.1.1) is the lowest model probability among the characters of the line (0 for an empty line). It ranks wrong lines well but is not a calibrated probability. On 2,000 held-out synthetic lines in fonts not seen in training, it separated lines with an error from error-free lines with AUROC 0.87 (clean) and 0.91 (scan-like noise). With a 0.5 threshold, 81% (clean) and 93% (noisy) of the flagged lines had an error, against 20% and 30% of the unflagged ones. These are synthetic lines; check the threshold on your own pages.
 
 <details>
 <summary>Without pip: load the package that ships inside this repo</summary>
@@ -241,6 +245,15 @@ Attribution is in `NOTICE.md`. No real scans were used for training.
 - **Commercial use:** allowed under both.
 - **Reuse for other tasks:** allowed. You may fine-tune the weights, convert them, prune them, or use parts of them (for example the recogniser trunk as a feature extractor) in any task. If you **share** weights derived from these, credit this model and release them under CC BY-SA 4.0 (or a compatible licence). Using the model inside a product or service without sharing the weights needs only the credit where you describe the model.
 - **Your outputs:** the text you recognise is yours.
+
+## Versions
+
+| Tag | Date | Change |
+|---|---|---|
+| `v0.1.1` | 2026-12-12 | per-line confidence (`res.confidences`, `confidences` in `--json`); same weights, same text |
+| `v0.1` | 2026-12-12 | first release |
+
+Pin a version with `huggingface-cli download ahmadsy/arabic-ocr-nano --revision v0.1.1` or `snapshot_download(..., revision="v0.1.1")`. GitHub has the same tags.
 
 ## Citation
 

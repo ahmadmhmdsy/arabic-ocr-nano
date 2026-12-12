@@ -70,7 +70,10 @@ class Ours:
             self.m.load_state_dict(sd)
             self.m.eval()
 
-    def __call__(self, ims, bs=64):
+    def __call__(self, ims, bs=64, with_conf=False):
+        """Texts of line images; with_conf=True gives (text, confidence) pairs. The confidence is
+        the lowest model probability among the line's characters (0 for an empty line): a low value
+        marks a line worth checking. It ranks errors well but is not a calibrated probability."""
         torch, C = self.torch, self.C
         out = []
         for s in range(0, len(ims), bs):
@@ -81,19 +84,25 @@ class Ours:
             for k, r in enumerate(rs):
                 x[k, 0, :, :ws[k]] = 255 - r
             if self.sess is not None:
-                p = self.sess.run(None, {"lines": x.astype(np.float32) / 255})[0].argmax(-1)
+                lg = self.sess.run(None, {"lines": x.astype(np.float32) / 255})[0]
             else:
                 with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=str(self.dev).startswith("cuda")):
-                    lg = self.m(torch.from_numpy(x).to(self.dev).float().div_(255)).float()
-                p = lg.argmax(-1).cpu().numpy()
-            for row, w in zip(p, ws):
-                seq, last = [], 0
-                for t in row[:w // 2]:
-                    if t != last and t != 0:
+                    lg = self.m(torch.from_numpy(x).to(self.dev).float().div_(255)).float().cpu().numpy()
+            p = lg.argmax(-1)
+            pm = 1.0 / np.exp(lg - lg.max(-1, keepdims=True)).sum(-1) if with_conf else None   # top softmax prob per frame
+            for k, (row, w) in enumerate(zip(p, ws)):
+                seq, cp, last = [], [], 0
+                for f, t in enumerate(row[:w // 2]):
+                    if t != 0 and t != last:
                         seq.append(int(t))
+                        if with_conf:
+                            cp.append(pm[k, f])
+                    elif t != 0 and with_conf:
+                        cp[-1] = max(cp[-1], pm[k, f])
                     last = t
                 units = C.from_scan_order([C.VOCAB[t] for t in reversed(seq)])
-                out.append(C.units_to_text(units))
+                text = C.units_to_text(units)
+                out.append((text, round(float(min(cp)), 4) if cp else 0.0) if with_conf else text)
         return out
 
 

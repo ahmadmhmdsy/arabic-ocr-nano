@@ -60,9 +60,9 @@ class Config:
     thr_full: float = 0.5
     conf: float = 0.8                         # drop cores with mean prob below this
     min_h: float = 0.5                        # drop cores shorter than min_h x median line
-    assign: str = "max"                       # v0.1 frozen
-    reach: float = 1.0                        # v0.1 frozen
-    norm_h: float = 0.0                       # v0.1 frozen (0 = off)
+    assign: str = "nearest"                   # text-mask pixel -> nearest core (2026-12-11; "max" = old dilation, grew boxes over the line above)
+    reach: float = 0.75                       # nearest: box at most reach x core height above/below its core (dev + ext regular, 2026-12-11)
+    norm_h: float = 7.0                       # >0: rerun the detector at a scale where the median core is norm_h output px...
     norm_tol: float = 2.0                     # ...when it is more than norm_tol x off (large-script pages; dev + ext regular 2026-12-11)
     tight: bool = True                        # trim ink-free rows off each box (dev 30.99 -> 30.57)
     gv: float = 0.0                           # vertical growth: hurts on dev at every value tried

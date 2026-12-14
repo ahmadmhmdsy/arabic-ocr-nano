@@ -9,4 +9,4 @@ Text recognised by the model is not covered by this licence. Those are your outp
 
 The source code is under the MIT licence (`LICENSE`).
 
-This licence was chosen as the conservative option because the recogniser was trained on images rendered from share-alike text (see `NOTICE.md`). Whether share-alike licences reach trained weights at all is legally unsettled.
+This licence was chosen as the conservative option because the recogniser was trained on images rendered from share-alike text and, since v0.2, on scan lines labelled with share-alike Wikisource transcriptions (see `NOTICE.md`). Whether share-alike licences reach trained weights at all is legally unsettled.

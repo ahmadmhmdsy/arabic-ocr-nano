@@ -64,7 +64,7 @@ model-index:
 
 **[اقرأ هذه الصفحة بالعربية ←](https://huggingface.co/ahmadsy/arabic-ocr-nano/blob/main/README.ar.md)** · English
 
-**arabic-ocr-nano** reads **printed Arabic pages** (التعرف الضوئي على الحروف العربية). It takes a page image and returns the page text in reading order, with a box for every line. The whole system is **1.85M parameters** (7.5 MB) and runs on a plain CPU in **about 0.6 s per page** with ONNX Runtime. On every printed external set in our held-out tests it had a lower character error rate than Tesseract 5.4 and PP-OCRv5 (see [Results](#results)); large vision-language OCR models are still more accurate. **v0.2** retrains the recogniser on real scanned book lines as well as synthetic ones: on 50 books it never saw, page CER fell from 16.3% to 12.3%.
+**arabic-ocr-nano** reads **printed Arabic pages** (التعرف الضوئي على الحروف العربية). It takes a page image and returns the page text in reading order, with a box for every line. The whole system is **1.85M parameters** (7.5 MB) and runs on a plain CPU in **about 0.6 s per page** with ONNX Runtime. On every printed external set in our held-out tests it had a lower character error rate than Tesseract 5.4 and PP-OCRv5 (see [Results](#results)); large vision-language OCR models are still more accurate. **v0.2** retrains the recogniser on real scanned book lines as well as synthetic ones: on 50 books it never saw, page CER fell from 14.9% to 10.7% (corrected on 2026-12-17; see [Results](#results)).
 
 - **Try it in your browser:** [ahmadsy/arabic-ocr-nano-demo](https://huggingface.co/spaces/ahmadsy/arabic-ocr-nano-demo) (runs on your device; the image is not uploaded)
 - **Code on GitHub:** [ahmadmhmdsy/arabic-ocr-nano](https://github.com/ahmadmhmdsy/arabic-ocr-nano) (a mirror of this repo, weights included)
@@ -196,10 +196,12 @@ Both scripts start from the `safetensors` weights, which hold the exact trained 
 
 | CER (%, marks removed, all pages pooled) | v0.1.1 | v0.2 |
 |---|---|---|
-| All pages | 16.34 | **12.28** |
-| Median page | 10.59 | **7.35** |
+| All pages | 14.88 | **10.71** |
+| Median page | 6.65 | **4.46** |
 
-The gain has a paired 95% bootstrap interval of 2.82 to 5.59 points, and no book got worse. Books in Latin script or in manuscript hands stay far above these numbers; they are out of scope.
+The gain has a paired 95% bootstrap interval of 2.89 to 5.72 points, and no book got worse. Books in Latin script or in manuscript hands stay far above these numbers; they are out of scope.
+
+**Correction (2026-12-17).** The first version of this card gave 16.34 → 12.28 (median page 10.59 → 7.35, interval 2.82 to 5.59). The Wikisource reference text of 31 of the 91 pages contained the wiki's automatic table of contents ("محتويات" and numbered entries), which is not printed on the page, so every system was charged for not reading it. The references now leave it out; nothing else changed (same pages, same outputs, scored again). The comparison with PP-OCRv5 does not change (18.39 → 17.07 on the same pages). Running heads and page numbers are still read and still count as errors here, since the references leave them out.
 
 ### External sets, held-out part (our metric: marks removed)
 
@@ -266,7 +268,7 @@ Attribution is in `NOTICE.md`.
 
 | Tag | Date | Change |
 |---|---|---|
-| `v0.2` | 2026-12-14 | recogniser retrained with real Wikisource scan lines (Wikisource test 16.3% → 12.3% CER); pipeline defaults `assign="nearest"`, `reach=0.75`, `norm_h=7.0` (line boxes stay off the line above; very large print is rescaled); same detector, same API |
+| `v0.2` | 2026-12-14 | recogniser retrained with real Wikisource scan lines (Wikisource test 14.9% → 10.7% CER, corrected 2026-12-17; first published as 16.3% → 12.3%); pipeline defaults `assign="nearest"`, `reach=0.75`, `norm_h=7.0` (line boxes stay off the line above; very large print is rescaled); same detector, same API |
 | `v0.1.1` | 2026-12-12 | per-line confidence (`res.confidences`, `confidences` in `--json`); same weights, same text |
 | `v0.1` | 2026-12-12 | first release |
 

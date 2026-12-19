@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "arabic-ocr-nano"
-version = "0.2.0"
-description = "Printed Arabic page OCR in 1.85M parameters (line detector + CRNN-CTC recogniser)"
+version = "0.3.0"
+description = "Printed Arabic page OCR: line detector + CRNN-CTC recogniser (1.85M) and a 0.47M character LM"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Code MIT; weights CC-BY-SA-4.0 (see LICENSE-WEIGHTS.md)" }

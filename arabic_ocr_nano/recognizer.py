@@ -31,18 +31,49 @@ def block(i, o):
 
 class LineNet(nn.Module):
     # trunk indices match GlyphNet.f so its state dict loads directly
-    def __init__(self, vocab=len(C.VOCAB)):
+    def __init__(self, vocab=len(C.VOCAB), w=1.0, head="mean"):
+        # w: width factor (R-028 v3 Step Zero); w=1 is the original 0.92M net, state dicts unchanged
+        # head (v0.3 study P5): "mean" = average the 4 feature rows (original); "vflat" = learned collapse of the
+        # 4 rows (keeps marks above/below apart), initialised to the mean; "attn" = one pre-norm self-attention layer
+        # after the LSTM with zero-initialised residual branches. Both new heads start equal to the mean model.
         super().__init__()
-        self.f = nn.Sequential(block(1, 32), block(32, 32), nn.MaxPool2d((2, 2)),
-                               block(32, 64), block(64, 64), nn.MaxPool2d((2, 1)),
-                               block(64, 128), block(128, 128), nn.MaxPool2d((2, 1), ceil_mode=True),
-                               block(128, 160))
-        self.rnn = nn.LSTM(160, 128, batch_first=True, bidirectional=True)
-        self.out = nn.Linear(256, vocab)
+        self.head = head
+        c = [int(round(k * w)) for k in (32, 64, 128, 160)]; hdim = int(round(128 * w))
+        self.f = nn.Sequential(block(1, c[0]), block(c[0], c[0]), nn.MaxPool2d((2, 2)),
+                               block(c[0], c[1]), block(c[1], c[1]), nn.MaxPool2d((2, 1)),
+                               block(c[1], c[2]), block(c[2], c[2]), nn.MaxPool2d((2, 1), ceil_mode=True),
+                               block(c[2], c[3]))
+        self.rnn = nn.LSTM(c[3], hdim, batch_first=True, bidirectional=True)
+        self.out = nn.Linear(2 * hdim, vocab)
+        if head == "vflat":
+            self.vproj = nn.Linear(4 * c[3], c[3])
+            with torch.no_grad():
+                self.vproj.weight.copy_(torch.cat([torch.eye(c[3]) / 4] * 4, 1)); self.vproj.bias.zero_()
+        if head == "attn":
+            self.attn = nn.TransformerEncoderLayer(2 * hdim, 4, 4 * hdim, dropout=0.1, batch_first=True, norm_first=True)
+            with torch.no_grad():
+                for t in (self.attn.self_attn.out_proj.weight, self.attn.self_attn.out_proj.bias,
+                          self.attn.linear2.weight, self.attn.linear2.bias):
+                    t.zero_()
+
+    @staticmethod
+    def width_of(sd):
+        return sd["f.0.0.weight"].shape[0] / 32
+
+    @staticmethod
+    def head_of(sd):
+        return "vflat" if "vproj.weight" in sd else "attn" if any(k.startswith("attn.") for k in sd) else "mean"
 
     def forward(self, x):                      # x (B,1,H,W) ink=1
-        h = self.f(x).mean(2).transpose(1, 2)  # (B, W/2, 160)
+        f = self.f(x)
+        if self.head == "vflat":
+            B, Ch, R, T = f.shape                  # R = 4 rows at H 32
+            h = self.vproj(f.permute(0, 3, 2, 1).reshape(B, T, R * Ch))
+        else:
+            h = f.mean(2).transpose(1, 2)      # (B, W/2, 160)
         h, _ = self.rnn(h)
+        if self.head == "attn":
+            h = self.attn(h)
         return self.out(h)                     # (B, T, V)
 
 
@@ -60,15 +91,24 @@ def _stretch(im):
 
 
 class Ours:
-    def __init__(self, ckpt, H=32, dev="cuda", stretch=False):
+    def __init__(self, ckpt, H=32, dev="cuda", stretch=False, lm=None, lm_meta=None, alpha=0.7, beta=0.5, beam=16, topk=8, squeeze=0.0, impl="torch"):
         from . import charset as C
         self.torch, self.C, self.H, self.dev, self.stretch = torch, C, H, dev, stretch
         self.sess = _ort_session(ckpt, dev) if str(ckpt).endswith(".onnx") else None   # ONNX backend
         if self.sess is None:
             sd = _load(ckpt, dev)
-            self.m = LineNet(vocab=sd["out.weight"].shape[0]).to(dev)
+            self.m = LineNet(vocab=sd["out.weight"].shape[0], w=LineNet.width_of(sd), head=LineNet.head_of(sd)).to(dev)
             self.m.load_state_dict(sd)
             self.m.eval()
+        self.lm = None                    # v0.3: CTC beam fused with a char GRU LM (lmbeam.py); None = greedy
+        if lm:
+            from . import lmbeam
+            self.lmbeam, self.alpha, self.beta, self.beam, self.topk, self.squeeze = lmbeam, alpha, beta, beam, topk, squeeze
+            self.lm = lmbeam.TorchGru(_load(lm, dev), dev, lm_meta)
+            self.np_lm = None
+            if impl == "numpy" or (impl == "auto" and str(dev) == "cpu"):   # same search in NumPy: far less per-op overhead on CPU
+                from . import lmbeam_np
+                self.lmbeam_np, self.np_lm = lmbeam_np, lmbeam_np.NpGru(self.lm)
 
     def __call__(self, ims, bs=64, with_conf=False):
         """Texts of line images; with_conf=True gives (text, confidence) pairs. The confidence is
@@ -103,6 +143,23 @@ class Ours:
                 units = C.from_scan_order([C.VOCAB[t] for t in reversed(seq)])
                 text = C.units_to_text(units)
                 out.append((text, round(float(min(cp)), 4) if cp else 0.0) if with_conf else text)
+            if self.lm is not None:               # v0.3: replace the greedy texts with the LM-fused beam
+                bt = self._beam(lg, ws)   # confidence stays the recogniser's own (greedy path)
+                out[-len(ws):] = [(t, o[1]) for t, o in zip(bt, out[-len(ws):])] if with_conf else bt
         return out
+
+    def _beam(self, lg, ws):
+        """Texts of one batch by CTC prefix beam search fused with the char LM (lg: [N, T, V] logits)."""
+        torch = self.torch
+        v, i = torch.log_softmax(torch.as_tensor(lg).float(), -1).topk(self.topk, -1)
+        lines = [(i[n, :w // 2].cpu().numpy(), v[n, :w // 2].cpu().numpy()) for n, w in enumerate(ws)]
+        if self.squeeze < 0:                      # drop frames that cannot change the beam (fewer LM steps)
+            lines = [self.lmbeam.squeeze(a, b, self.squeeze) for a, b in lines]
+        if self.np_lm is not None:
+            seqs = self.lmbeam_np.decode_batch(lines, self.beam, self.np_lm, self.alpha, self.beta)
+        else:
+            with torch.no_grad():
+                seqs = self.lmbeam.decode_batch(lines, self.beam, self.lm, self.alpha, self.beta, self.dev)
+        return [self.lmbeam.text(q) for q in seqs]
 
 

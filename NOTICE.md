@@ -25,6 +25,10 @@ About 104,000 line crops were cut from 5,022 scanned pages of 190 books on Arabi
 
 No scans, crops or transcription text are distributed here.
 
+## Character language model (`lm.safetensors`, v0.3)
+
+Trained on text only: the Wikisource transcription lines of the training books above, and Arabic Wikipedia text filtered to remove text that overlaps our evaluation sets. Both are CC BY-SA 4.0 (Wikisource and Wikipedia contributors). No text is distributed here.
+
 ## Evaluation data (not used for training)
 
 KITAB-Bench, Misraj-DocOCR, SARD and held-out Arabic Wikisource books (books with no page in training) were used **only to measure** the model. Nothing from them is distributed here.

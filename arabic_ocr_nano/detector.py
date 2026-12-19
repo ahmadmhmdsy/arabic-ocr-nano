@@ -66,7 +66,7 @@ def core_box(b):
 
 
 class OurDet:
-    def __init__(self, ckpt, dev="cuda", thr=0.5, grow=1.0, split=True, thr_full=0.5, min_w=1.0, conf=0.0, min_h=0.0, assign="max", reach=1.0, norm_h=0.0, norm_tol=1.25):
+    def __init__(self, ckpt, dev="cuda", thr=0.5, grow=1.0, split=True, thr_full=0.5, min_w=1.0, conf=0.0, min_h=0.0, assign="max", reach=1.0, norm_h=0.0, norm_tol=1.25, max_up=0.0):
         if str(ckpt).endswith(".onnx"):           # ONNX backend (no torch needed)
             self.sess, self.m = _ort_session(ckpt, dev), None
             o = self.sess.get_outputs()[0].shape[1]
@@ -78,6 +78,7 @@ class OurDet:
         self.out = o
         self.dev, self.thr, self.grow, self.split, self.thr_full, self.min_w = dev, thr, grow, split, thr_full, min_w
         self.conf, self.min_h = conf, min_h
+        self.max_up = max_up   # >0: the first pass enlarges the image at most this much (P8)
         self.assign, self.reach, self.norm_h, self.norm_tol = assign, reach, norm_h, norm_tol
 
     def prob(self, gray, in_h=IN_H):
@@ -98,7 +99,15 @@ class OurDet:
             return torch.sigmoid(self.m(t).float())[0].cpu().numpy(), r
 
     def boxes(self, gray):
-        P, r = self.prob(gray)
+        in_h = IN_H
+        if self.max_up:
+            # v0.3 study P8: small crops (1-3 lines from a page or screen) were enlarged 6-11x to IN_H; their
+            # line cores broke into word-sized pieces of normal height, so norm_h could not see it. Cap the
+            # first-pass enlargement of the (aspect-padded) image; pages (enlarged < 3x) are unchanged.
+            H, W = gray.shape
+            Hp = max(H, int(np.ceil(W / 1.4))) if W > 1.4 * H else H
+            in_h = int(min(IN_H, self.max_up * Hp))
+        P, r = self.prob(gray, in_h)
         if self.norm_h and self.out == 2:
             # scale normalisation: rerun so the median core height matches what training saw
             # (synthetic pages: median core 5 output px). Large-script pages were far outside it.

@@ -44,8 +44,8 @@ def _auto_device():
             return "cpu"
 
 
-ONNX = {"det_ckpt": "det.onnx", "rec_ckpt": "rec.onnx"}            # Config(**ONNX): no torch needed
-ONNX_INT8 = {"det_ckpt": "det.int8.onnx", "rec_ckpt": "rec.int8.onnx"}  # smaller, CPU
+ONNX = {"det_ckpt": "det.onnx", "rec_ckpt": "rec.onnx", "lm_ckpt": ""}            # Config(**ONNX): no torch needed, greedy
+ONNX_INT8 = {"det_ckpt": "det.int8.onnx", "rec_ckpt": "rec.int8.onnx", "lm_ckpt": ""}  # smaller, CPU, greedy
 
 
 @dataclass
@@ -55,6 +55,13 @@ class Config:
     det_ckpt: str = field(default_factory=lambda: "det.safetensors" if _has_torch() else "det.onnx")
     rec_ckpt: str = field(default_factory=lambda: "rec.safetensors" if _has_torch() else "rec.onnx")
     device: str = field(default_factory=lambda: _auto_device())
+    # v0.3: CTC beam search fused with a small char GRU LM (R-028 gap study, frozen on dev3); "" = greedy (v0.2)
+    lm_ckpt: str = field(default_factory=lambda: "lm.safetensors" if _has_torch() else "")
+    lm_alpha: float = 0.7
+    lm_beta: float = 0.5
+    beam: int = 16
+    lm_impl: str = "auto"                     # beam search code: torch | numpy | auto (numpy on CPU; 2026-12-19: 1.61x v0.2 CPU vs 2.23x torch)
+    lm_squeeze: float = -0.01                 # <0: collapse runs of top-1-confident (p>=0.99) equal frames before the beam; 0 = off (dev3 +0.009, E1 dev +0.003)
     # ourdet post-processing (frozen on dev)
     thr: float = 0.5
     thr_full: float = 0.5
@@ -64,6 +71,7 @@ class Config:
     reach: float = 0.75                       # nearest: box at most reach x core height above/below its core (dev + ext regular, 2026-12-11)
     norm_h: float = 7.0                       # >0: rerun the detector at a scale where the median core is norm_h output px...
     norm_tol: float = 2.0                     # ...when it is more than norm_tol x off (large-script pages; dev + ext regular 2026-12-11)
+    det_max_up: float = 0.0                   # >0: the detector's first pass enlarges small images at most this much (v0.3 study P8)
     tight: bool = True                        # trim ink-free rows off each box (dev 30.99 -> 30.57)
     gv: float = 0.0                           # vertical growth: hurts on dev at every value tried
     # single-line strips: images with width/height >= strip_aspect skip the finder and go whole
@@ -79,12 +87,22 @@ class Config:
     order_ckpt: str = "runs/z7/order_v1.pt"
     auto_invert: bool = True                  # light text on a dark background: invert (median < 128)
     strip_tight: bool = True                  # row-trim the strip (else the whole image)
+    # short single lines (aspect >= short_aspect but < strip_aspect, e.g. 1-3 word slide lines): the finder often
+    # fragments them into tiny boxes or finds nothing. Read the image whole when it finds nothing, every box it
+    # finds overlaps one line vertically, or its boxes cover < 10% of the image;
+    # only when the ink fills >= half the image height, so a lone line on a big page is not read whole,
+    # and not when the finder found a real line (>= 10 px) under 30% of the image height (a page) (v0.3 gap study 2026-12-17; 0 = off)
+    short_aspect: float = 1.0
     # crop margins, fraction of box height (0 = what the recogniser was trained on)
     my: float = 0.0
     mx: float = 0.0
     # classic finder
     sm: float = 1.5
     C: int = 15
+    # running header / page-number tagging (layout study 2026-12-17): "" = off; "tag" = PageResult.roles only;
+    # "drop" = also leave header/footer rows out of PageResult.text (body text, the Wikisource convention)
+    hf: str = ""
+    hf_ckpt: str = "runs/hf/tagger_v3.pkl"
     extra: dict = field(default_factory=dict)  # free slot for new components
 
 
@@ -93,6 +111,7 @@ class PageResult:
     text: str
     lines: list                               # [(row_index, (l, t, r, b), text)]
     confidences: list = field(default_factory=list)   # per line, same order as lines (see Ours.__call__)
+    roles: list = field(default_factory=list) # per row: body | header | footer (Config.hf on), else empty
 
 
 FINDERS: dict[str, Callable[[Config], Callable[[np.ndarray], list]]] = {}
@@ -124,14 +143,19 @@ def _p(s):
 def _ourdet(cfg):
     from .detector import OurDet
     det = OurDet(_p(cfg.det_ckpt), cfg.device, thr=cfg.thr, thr_full=cfg.thr_full, conf=cfg.conf, min_h=cfg.min_h,
-                 assign=cfg.assign, reach=cfg.reach, norm_h=cfg.norm_h, norm_tol=cfg.norm_tol)
+                 assign=cfg.assign, reach=cfg.reach, norm_h=cfg.norm_h, norm_tol=cfg.norm_tol, max_up=cfg.det_max_up)
     return det.boxes
 
 
 @register_recogniser("ours")
 def _ours(cfg):
     from .recognizer import Ours
-    return Ours(_p(cfg.rec_ckpt), dev=cfg.device)
+    meta = None
+    if cfg.lm_ckpt:
+        import json
+        meta = json.loads(Path(_p(cfg.lm_ckpt)).with_suffix(".json").read_text(encoding="utf-8"))
+    return Ours(_p(cfg.rec_ckpt), dev=cfg.device, lm=_p(cfg.lm_ckpt) if cfg.lm_ckpt else None, lm_meta=meta,
+                alpha=cfg.lm_alpha, beta=cfg.lm_beta, beam=cfg.beam, squeeze=cfg.lm_squeeze, impl=cfg.lm_impl)
 
 
 # ---- box post-processing (pure functions, shared with experiments/e1_score.py)
@@ -158,6 +182,14 @@ def grow_v(rows, f):
             nr.append((l, min(t, nt), r, max(b, nb)))
         out.append(nr)
     return out
+
+
+def ink_span(gray):
+    """Rows from the first to the last inked row (a cropped line fills most of its height; a sparse page does not)."""
+    import cv2
+    _, m = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    ys = np.flatnonzero(m.mean(1) > 0.01)
+    return int(ys[-1] - ys[0] + 1) if len(ys) else 0
 
 
 def n_text_bands(gray):
@@ -350,6 +382,11 @@ class Pipeline:
         if self.cfg.order == "z7":
             raise ValueError("order='z7' is not part of this release; use order='rules'")
             self.orderer = Orderer(_p(self.cfg.order_ckpt), self.cfg.device)
+        self.tagger = None
+        if self.cfg.hf:
+            assert self.cfg.hf in ("tag", "drop"), "hf: '' | tag | drop"
+            raise ValueError("Config.hf (header/footer tagging) is not part of this release")
+            self.tagger = Tagger(_p(self.cfg.hf_ckpt))
 
     def prep(self, gray):
         gray = np.asarray(gray, dtype=np.uint8)
@@ -365,6 +402,13 @@ class Pipeline:
         rows = self.find(gray)
         if self.cfg.finder == "ourdet":
             rows = tighten(gray, grow_v(rows, self.cfg.gv), self.cfg.tight)
+        if self.cfg.short_aspect and W >= self.cfg.short_aspect * H and n_text_bands(gray) <= 1 \
+                and ink_span(gray) >= 0.5 * H:
+            bs = [b for r in rows for b in r]
+            area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in bs)
+            page_like = any(10 <= b[3] - b[1] < 0.3 * H for b in bs)   # a real text line far smaller than the image
+            if not page_like and (not bs or max(b[1] for b in bs) < min(b[3] for b in bs) or area < 0.1 * W * H):
+                return tighten(gray, [[(0, 0, W, H)]], self.cfg.tight and self.cfg.strip_tight)
         if self.orderer is not None and rows:
             return [[b] for b in self.orderer.order([tuple(b) for r in rows for b in r], W, H)]
         if self.cfg.columns and rows:
@@ -376,14 +420,20 @@ class Pipeline:
     def page(self, gray) -> PageResult:
         gray = self.prep(gray)
         lines, out, confs = [], [], []
-        for i, row in enumerate(self.rows(gray)):
-            bc = crop_boxes(gray, row, self.cfg.my, self.cfg.mx)
-            res = self.rec([c for _, c in bc], with_conf=True) if bc else []
+        rows = self.rows(gray)
+        roles = self.tagger.roles(rows, *gray.shape) if self.tagger else []
+        bcs = [crop_boxes(gray, row, self.cfg.my, self.cfg.mx) for row in rows]
+        flat = [c for bc in bcs for _, c in bc]
+        allt = self.rec(flat, with_conf=True) if flat else []     # one call per page: the LM beam steps all lines together (v0.3)
+        k = 0
+        for i, bc in enumerate(bcs):
+            res = allt[k:k + len(bc)]; k += len(bc)
             texts = [t for t, _ in res]
             confs += [c for _, c in res]
             lines += [(i, tuple(int(v) for v in bx), t) for (bx, _), t in zip(bc, texts)]
-            out.append(" ".join(texts))
-        return PageResult("\n".join(out), lines, confs)
+            if not (self.cfg.hf == "drop" and roles and roles[i] != "body"):
+                out.append(" ".join(texts))
+        return PageResult("\n".join(out), lines, confs, roles)
 
 
 def main(argv=None):

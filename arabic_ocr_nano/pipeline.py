@@ -23,7 +23,8 @@ from typing import Callable
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent / "weights"
+# absolute(), not resolve(): the Hugging Face cache stores files as links, and resolve() would leave the package folder
+ROOT = Path(__file__).absolute().parent / "weights"
 
 
 def _has_torch():

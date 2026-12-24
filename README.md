@@ -294,7 +294,7 @@ Attribution is in `NOTICE.md`.
 | `v0.1.1` | 2026-12-12 | per-line confidence (`res.confidences`, `confidences` in `--json`); same weights, same text |
 | `v0.1` | 2026-12-12 | first release |
 
-Pin a version with `huggingface-cli download ahmadsy/arabic-ocr-nano --revision v0.3` or `snapshot_download(..., revision="v0.3")`. GitHub has the same tags.
+Pin a version with `huggingface-cli download ahmadsy/arabic-ocr-nano --revision v0.3.1` or `snapshot_download(..., revision="v0.3.1")`. `v0.3.1` has the same weights as `v0.3` and fixes loading from the Hugging Face cache, which fails in `v0.3`. GitHub has the tags up to `v0.3`.
 
 ## Citation
 

@@ -1,6 +1,6 @@
 # Licence of the model weights
 
-The files `arabic_ocr_nano/weights/det.safetensors` and `arabic_ocr_nano/weights/rec.safetensors` are released under the **Creative Commons Attribution-ShareAlike 4.0 International** licence (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+Every weight file in `arabic_ocr_nano/weights/` (all `.safetensors`, `.onnx` and `.npz` files: the v0.3 detector, recogniser and language model, and the v0.4 `b4_*` and `m1_*` files) is released under the **Creative Commons Attribution-ShareAlike 4.0 International** licence (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
 
 - **What you may do:** use, modify and redistribute the weights, including commercially.
 - **Conditions:** give attribution, and share modified weights under the same licence.

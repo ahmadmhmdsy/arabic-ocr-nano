@@ -126,7 +126,7 @@ def main(argv=None):
     print(f"train {len(tr[0])} lines (skipped {tr[3]}), val {len(va[0])} lines (skipped {va[3]})", flush=True)
     if not tr[0] or not va[0]:
         sys.exit("no usable lines")
-    init = a.init or str(Path(__file__).absolute().parent / "weights" / "rec.safetensors")
+    init = a.init or str(Path(__file__).resolve().parent / "weights" / "rec.safetensors")
     model = LineNet(vocab=len(C.VOCAB)).to(dev)
     model.load_state_dict(_load(init, dev))
     if a.freeze_trunk:

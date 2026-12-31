@@ -32,3 +32,21 @@ Amiri Quran  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/amiriquran
 Noto Naskh Arabic UI  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/notonaskharabicui
 Zain  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/zain
 Badeen Display  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/badeendisplay
+Alkalami  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/alkalami
+Alyamama  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/alyamama
+Beiruti  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/beiruti
+Estedad  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/estedad
+Firjar  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/firjar
+Fustat  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/fustat
+Parastoo  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/parastoo
+Qahiri  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/qahiri
+Ruwudu  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/ruwudu
+Lemonada  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/lemonada
+Marhey  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/marhey
+Google Sans  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/googlesans
+Alan Sans  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/alansans
+Blaka  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/blaka
+Vibes  OFL-1.1  https://github.com/google/fonts/tree/main/ofl/vibes
+STIX General (Latin notes, shipped with matplotlib)  OFL-1.1 (matplotlib LICENSE_STIX)  https://github.com/stipub/stixfonts
+DejaVu Serif (Latin notes, shipped with matplotlib)  Bitstream Vera / DejaVu licence, permission granted free of charge (matplotlib LICENSE_DEJAVU)  https://dejavu-fonts.github.io/License.html
+Computer Modern cmr10 (Latin notes, BaKoMa TTF shipped with matplotlib)  BaKoMa fonts licence, not checked: its text is not in our matplotlib install; one of 8 Latin font slots, no font file shipped  https://github.com/matplotlib/matplotlib/tree/main/LICENSE

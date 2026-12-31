@@ -154,7 +154,7 @@ def main(argv=None):
         sys.exit("no pages found")
     model = LineDet(a.c if a.scratch else 16, 2).to(dev)
     if not a.scratch:
-        model.load_state_dict(_load(a.init or str(Path(__file__).absolute().parent / "weights" / "det.safetensors"), dev))
+        model.load_state_dict(_load(a.init or str(Path(__file__).resolve().parent / "weights" / "det.safetensors"), dev))
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     warm = min(200, a.steps // 20)
     sched = torch.optim.lr_scheduler.LambdaLR(

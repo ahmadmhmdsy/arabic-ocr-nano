@@ -6,7 +6,7 @@ Every model in this repo was trained by us from scratch. The line finders were t
 
 The synthetic images were drawn with the fonts in `fonts.txt`:
 
-- **Arabic text:** 49 font families from Google Fonts (https://github.com/google/fonts), all under the SIL Open Font License 1.1. Up to v0.3, 28 families were used for training. The new v0.4 synthetic lines draw from 40: the same 28 plus 12 more, less 3 that drew unreadable lines and were dropped. 7 families are kept out of training and used only for testing, and 2 are not used at all (`configs/fonts.yaml`).
+- **Arabic text:** 49 font families from Google Fonts (https://github.com/google/fonts), all under the SIL Open Font License 1.1. Up to v0.3, 28 families were used for training. The new v0.4 synthetic lines draw from 40: the same 28 plus 12 more, less 3 that drew unreadable lines and were dropped. 7 families are kept out of training and used only for testing, and 2 are not used at all.
 - **Latin notes (v0.4):** STIX General (OFL 1.1), DejaVu Serif (Bitstream Vera / DejaVu licence) and Computer Modern cmr10 (BaKoMa licence), as shipped with matplotlib.
 
 **No font files are distributed here.**

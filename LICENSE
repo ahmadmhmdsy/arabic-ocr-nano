@@ -19,15 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-This license covers the SOURCE CODE in this repository only.
-
-It does NOT cover:
-  * the model weights, which are research-use-only  -> see LICENSE-MODELS
-  * the training corpora, which carry their own upstream terms
-    -> see the "license" and "commercial_use" fields of every entry in
-       configs/data.yaml, and the provenance.json that the downloader writes
-
-Nothing here grants rights to any third-party corpus.

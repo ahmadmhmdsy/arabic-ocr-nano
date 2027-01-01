@@ -70,7 +70,7 @@ model-index:
 - a doubt score for every word, and a mark on the words it is least sure of, so a person checks those and not the whole page;
 - a page grade: "looks clean" or "check this page".
 
-All models are small and were trained by us from scratch. The full v0.4 system has **7.2M parameters** (29 MB of weights). It runs on a plain CPU, and in the browser.
+All models are small and were trained by us from scratch. The full v0.4 system has **6.3M parameters** (25 MB of weights). The seven weight files in `arabic_ocr_nano/weights/` add up to 7.2M (29 MB) because the line finder is stored twice: `m1_det` is the same file as `b4_det`. It runs on a plain CPU, and in the browser.
 
 - **Try it in your browser:** [ahmadsy/arabic-ocr-nano-demo](https://huggingface.co/spaces/ahmadsy/arabic-ocr-nano-demo). It reads on your device; nothing is uploaded. It takes one image, many images, or a whole PDF book, and exports TXT, Markdown, Word, JSON or ZIP.
 - **Code on GitHub:** [ahmadmhmdsy/arabic-ocr-nano](https://github.com/ahmadmhmdsy/arabic-ocr-nano), a mirror of this repo with the weights included.
@@ -118,7 +118,8 @@ Without PyTorch, `from arabic_ocr_nano.r035.web import WebBook` gives the same s
 | Line finder | U-Net that predicts line cores, then line boxes | 0.93M | `b4_det` |
 | Reader 1 and reader 2 | CRNN-CTC (conv trunk + BiLSTM), 48 px lines, trained from two seeds | 1.46M each | `b4_rec`, `b4_rec2` |
 | Language model | 2-layer character GRU (320 units), inside the CTC beam search | 1.04M | `b4_lm` |
-| Doubt system (M1) | an older finder, reader and language model; used only to mark doubtful words | 0.93M + 0.93M + 0.47M | `m1_det`, `m1_rec`, `m1_lm` |
+| Doubt system (M1) | an older reader and language model; same line finder as above (`m1_det` is the same file as `b4_det`); used only to mark doubtful words | 0.93M + 0.47M | `m1_rec`, `m1_lm` |
+| **Total** | | **6.3M** (25 MB) | |
 
 Reading order (columns, footnotes, contents pages, verse) comes from rules on the line boxes. Every model is in `arabic_ocr_nano/weights/` as `safetensors` (PyTorch, also for fine-tuning) and `onnx`. The language models are also stored as `npz`. The v0.3 files (`det`, `rec`, `lm` and the int8 ONNX files) are kept for `Pipeline()`.
 
@@ -126,7 +127,7 @@ Reading order (columns, footnotes, contents pages, verse) comes from rules on th
 
 **How we measured.**
 
-- **Bench:** `bench/run.py` in our repo, with Nuqta OCR's scorer (arXiv 2612.03484, KITAB recipe). Each model is scored once per set. No bench item was used for training or for choosing settings. Character error rate (CER), lower is better.
+- **Bench:** our own bench script, with Nuqta OCR's scorer (arXiv 2612.03484, KITAB recipe). Each model is scored once per set. No bench item was used for training or for choosing settings. Character error rate (CER), lower is better.
 - **Spent sets.** Earlier versions (R-028) tuned settings on the regular parts of KITAB and SARD. These scores are fresh, but the sets have been looked at before.
 - **Overlap.** Our training text was screened against every bench set (word 5-grams, at least 5% shared). PATS: 229 of 500 items were flagged, but the 5 commonest shared phrases explain 174 of them (set phrases, not leaked pages). historicalbooks: 3 of 10. SARD: 59 of 240. Other sets: 0 to 8.
 

@@ -1,11 +1,15 @@
 {
  "weights_from_repo_sha256": {
   "b4_det": "24d994dd2f8d6e8489f0f5711cc36e3c9ff6c4b92a2f4cf3dc46da21b481c702",
-  "b4_rec": "cb6dfa16da18648d1ebc73e4c33477f766d6af9e10d4835b4b8b8dba9d197381",
-  "b4_rec2": "071ec9699f578dee9ef74e26a8c1fc0e85de7d439b79bb41661e9d99d69e9acf",
+  "b4_rec": "4cac2d359f49bf40cc9636f3e73c7b0738b5b5ba9c71d237f6a7ecaed33eee11",
+  "b4_rec2": "c861164c7a1d08856af83343d4e80eafd6ccdfc05137a124bcb0ea0d6b808e31",
   "b4_lm": "fe09963d178357ab6a591d4f95bf7e416558d19fb7a3c24795dc69b751c5dd74",
   "m1_det": "24d994dd2f8d6e8489f0f5711cc36e3c9ff6c4b92a2f4cf3dc46da21b481c702",
   "m1_rec": "b68fce4c3eb966345b0a81c9fd14ce31423248f81f2c63416b35d0b53c1d9054",
   "m1_lm": "331265824c52c55fd99a7fd6053ba888875aa4a8403822a2b11b7dba15429597"
+ },
+ "v0.5_readers": {
+  "b4_rec": "runs/r035e/own/runs/line_a_H48_noisy_OWN_S0.pt",
+  "b4_rec2": "runs/r035e/own/runs/line_a_H48_noisy_OWN_S1.pt"
  }
 }

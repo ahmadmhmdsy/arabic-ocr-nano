@@ -29,6 +29,7 @@ About 104,000 line crops were cut from 5,022 scanned pages of 190 books on Arabi
 - **Transcriptions:** text by Wikisource contributors, CC BY-SA 4.0 (the site licence; the underlying works are in the public domain).
 - **Excluded:** books whose Commons credit names Hindawi, books with an unknown licence, and every book in our evaluation sets.
 - **v0.4 label repair:** where a transcription spells a word differently from the print (hamza on alef, dots on final ya), the label was corrected to the printed spelling. The correction was made by a checking reader of our own, trained on our synthetic lines. No other system made or checked these labels.
+- **v0.5 self-typed lines:** the v0.5 readers also trained on 70,149 line crops from unused pages (at most 6,136 pages) of 78 of the same training books (77 public domain, 1 CC0 on Commons). Their labels were typed by our own readers: four of our readers read each line three ways, and a line was kept only if the readings agreed closely. No transcription text, and no other system, made these labels.
 
 No scans, crops or transcription text are distributed here.
 

@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this model, please cite it as below."
 title: "arabic-ocr-nano: small printed Arabic book OCR with doubtful-word marks"
 type: software
-version: 0.4.0
-date-released: 2026-12-31
+version: 0.5.0
+date-released: 2027-01-01
 license: CC-BY-SA-4.0
 url: "https://huggingface.co/ahmadsy/arabic-ocr-nano"
 repository-code: "https://github.com/ahmadmhmdsy/arabic-ocr-nano"

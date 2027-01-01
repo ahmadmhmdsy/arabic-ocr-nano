@@ -1,4 +1,5 @@
-"""v0.4 reading system: R-035 base4 with the finder fixes of 2026-12-31 (bench tag base4-fix). Needs torch.
+"""v0.5 reading system: v0.4 (R-035 base4 with the finder fixes of 2026-12-31) with the two readers retrained on more real print
+(the S pair, bench/models/base5_s.py). Needs torch.
   from arabic_ocr_nano import Book; b = Book(); P = b.page(gray); P.text, P.words (doubt, mark), P.grade, P.clean
 Built the way the repo loaders build it: experiments/r035_base.py (M1, finder settings, line margins), r035_t_sys.py and
 r035_base2.py (two 48 px readers read every line together), r035_doubt_out.py (doubt marks), r035_base4.py (Latin lines,

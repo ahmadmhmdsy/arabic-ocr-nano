@@ -1,4 +1,32 @@
-# Clearance memo: publishing arabic-ocr-nano v0.4
+# Clearance memo: publishing arabic-ocr-nano v0.5
+
+*This is a reasoning aid, not legal advice or a fatwa. For a commercial launch, get review from a lawyer and a scholar.*
+
+The v0.1 memo (code under MIT, weights under CC BY-SA 4.0, owner's decision of 2026-12-12) and the v0.4 memo (below) still apply. This part covers only what v0.5 changes.
+
+## What v0.5 changes
+
+| Changed | Source | Licence | Verdict |
+|---|---|---|---|
+| The two readers of `Book()` (`b4_rec`, `b4_rec2`), same size (1.46M parameters each) | Trained by us (R-035, seeds 0 and 1) | CC BY-SA 4.0, like every weight here | OK |
+| Their new training lines: 70,149 crops from unused pages of 78 training books | Wikimedia Commons scans already used for v0.2 to v0.4 training: 77 books public domain, 1 CC0 (checked per book in `data/v2det/books.json`, 2027-01-01) | Public domain / CC0 | OK |
+| The labels of those lines | Typed by our own readers (four readers, three readings each, kept when they agreed) | Our own work | OK. No transcription text, no third-party model output. |
+
+Nothing else changes: code, finder, language models, doubt system, fonts and dependencies are byte-identical to v0.4 (`release/build_v05.py` checks the v0.4 bytes against the published sha list before it builds).
+
+## Not used for training (checked)
+
+- **The 30 new test books** (Wikimedia Commons, public domain) are scoring only. Their check half judged the v0.5 readers once; no page of them is in any training set.
+- **Nuqta (Apache-2.0)** drafted reference texts for judge pages only; corrected by hand, scoring only.
+
+## Decision
+
+- **Cleared to publish,** under the same licences as v0.4.
+- **Upload needs the owner's separate yes, with the targets named.**
+
+---
+
+# Clearance memo: arabic-ocr-nano v0.4 (unchanged)
 
 *This is a reasoning aid, not legal advice or a fatwa. For a commercial launch, get review from a lawyer and a scholar.*
 
